@@ -1,95 +1,102 @@
-#include<stdio.h>
-#include<ctype.h>
-#include<string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+int flag;
+int i;
+
+char t[][12] = {
+    "int", "float", "char", "include",
+    "stdio", "if", "else", "while",
+    "for", "return", "void", "main"
+};
 
 int main()
 {
+    FILE *fp;
 
-	FILE *input, *output;
-	int l=1;
-	int t=0;
-	int j=0;
-	int i,flag;
-	char ch,str[20];
-	input = fopen("input.txt","r");
-	output = fopen("output.txt","w");
-	char keyword[30][30] = {"int","main","if","else","do","while"};
-	fprintf(output,"Line no. \t Token no. \t\t Token \t\t Lexeme\n\n");
+    fp = fopen("input.c", "r");
 
-	while(!feof(input))
-	{
-		i=0;
-		flag=0;
-		ch=fgetc(input);
+    if (fp == NULL)
+    {
+        printf("File not opened");
+        return 0;
+    }
 
-		if( ch=='+' || ch== '-' || ch=='*' || ch=='/' )
-		{
-			fprintf(output,"%7d\t\t %7d\t\t Operator\t %7c\n",l,t,ch);
-			t++;
-		}
+    char ch;
+    char token[20];
 
-		else if( ch==';' || ch=='{' || ch=='}' || ch=='(' || ch==')' || ch=='?' || ch=='@' ||ch=='!' || ch=='%')
+    while ((ch = fgetc(fp)) != EOF)
+    {
+        if (ch == '+' || ch == '-' || ch == '*' ||
+            ch == '/' || ch == '=')
+        {
+            printf("%c symbol\n", ch);
+        }
+        else if (ch == ' ' || ch == '\n')
+        {
+            continue;
+        }
+        else if (isalpha(ch) || ch == '_')
+        {
+            int i = 0;
+            token[i++] = ch;
+            ch = fgetc(fp);
 
-		{
+            while (isalnum(ch))
+            {
+                token[i++] = ch;
+                ch = fgetc(fp);
+            }
 
-			fprintf(output,"%7d\t\t %7d\t\t Special symbol\t %7c\n",l,t,ch);
-			t++;
-		}
+            token[i] = '\0';
+            ungetc(ch, fp);
 
-		else if(isdigit(ch))
-		{
-			fprintf(output,"%7d\t\t %7d\t\t Digit\t\t %7c\n",l,t,ch);
-			t++;
-		}
+            flag = 0;
 
-		else if(isalpha(ch))
-		{
-			str[i]=ch;
-			i++;
-			ch=fgetc(input);
+            for (i = 0; i < 12; i++)
+            {
+                if (strcmp(token, t[i]) == 0)
+                {
+                    flag = 1;
+                    break;
+                }
+                else
+                {
+                    flag = 0;
+                }
+            }
 
-			while(isalnum(ch) && ch!=' ')
-			{
-				str[i]=ch;
-				i++;
-				ch=fgetc(input);
-			}
+            if (flag == 1)
+            {
+                printf("%s keyword\n", token);
+            }
+            else
+            {
+                printf("%s identifier\n", token);
+            }
+        }
+        else if (isdigit(ch))
+        {
+            int i = 0;
 
-			str[i]='\0';
+            while (isdigit(ch))
+            {
+                token[i++] = ch;
+                ch = fgetc(fp);
+            }
 
-			for(j=0;j<=30;j++)
+            token[i] = '\0';
 
-			{
-				if(strcmp(str,keyword[j])==0)
-				{
-					flag=1;
-					break;
-				}
-			}
+            printf("%s digit\n", token);
+        }
+        else
+        {
+            printf("%c special character\n", ch);
+        }
+    }
 
-			if(flag==1)
-			{
-				fprintf(output,"%7d\t\t %7d\t\t Keyword\t %7s\n",l,t,str);
-				t++;
-			}
-
-			else
-			{
-				fprintf(output,"%7d\t\t %7d\t\t Identifier\t %7s\n",l,t,str);
-				t++;
-			}
-
-		}
-
-		else if(ch=='\n')
-
-		{
-			l++;
-		}
-	}
-
-	fclose(input);
-	fclose(output);
-	return 0;
-
-	}
+    fclose(fp);
+    return 0;
+}
